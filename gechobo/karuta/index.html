@@ -294,7 +294,7 @@
       cb.dataset.wave = n;
       cb.checked = (n === 1 && count > 0);
       cb.disabled = (count === 0);
-      cb.addEventListener('change', resetGame);
+      cb.addEventListener('change', onWaveChange);
       label.appendChild(cb);
       label.appendChild(document.createTextNode('第' + n + '弾'));
       if (count === 0) {
@@ -306,6 +306,34 @@
       waveRow.appendChild(label);
     });
     resetGame();
+    snapshotWaveStates();
+  }
+
+  /* 対局中の誤タップ対策：弾の切り替えで即リセットせず、確認を挟む */
+  let savedWaveStates = null;
+
+  function snapshotWaveStates() {
+    savedWaveStates = Array.from(waveRow.querySelectorAll('input[type="checkbox"][data-wave]')).map(c => c.checked);
+  }
+
+  function restoreWaveStates() {
+    if (!savedWaveStates) return;
+    waveRow.querySelectorAll('input[type="checkbox"][data-wave]').forEach((c, i) => { c.checked = savedWaveStates[i]; });
+  }
+
+  function gameInProgress() {
+    return selectedCards.length > 0 && activeDeck.length > 0 && activeDeck.length < selectedCards.length;
+  }
+
+  function onWaveChange() {
+    if (gameInProgress()) {
+      if (!confirm('対局中です。使用する弾を変えると、最初からやり直しになります。変えますか？')) {
+        restoreWaveStates();
+        return;
+      }
+    }
+    resetGame();
+    snapshotWaveStates();
   }
 
   function updateSelectedCards() {
