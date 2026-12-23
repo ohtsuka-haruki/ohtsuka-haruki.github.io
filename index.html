@@ -61,7 +61,8 @@
 body.scrolling .bgm-btn{filter:drop-shadow(0 0 6px rgba(212,175,55,.95)) brightness(1.18)}
 @keyframes bgmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes bgmNote{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5px) rotate(2deg)}}
-@media (prefers-reduced-motion:reduce){.bgm-btn,/* 目次：ヘッダーのJA/ENに合わせて、選んだ言語の表記だけを表示 */
+@media (prefers-reduced-motion:reduce){.bgm-btn,.bgm-note{animation:none}}
+/* 目次：ヘッダーのJA/ENに合わせて、選んだ言語の表記だけを表示 */
 html[data-lang="ja"] .nav-panel a b{display:none}
 html[data-lang="ja"] .nav-panel a small{display:block;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.14em}
 html[data-lang="en"] .nav-panel a small{display:none}
