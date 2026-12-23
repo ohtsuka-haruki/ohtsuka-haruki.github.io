@@ -171,7 +171,7 @@
 
   /* ---------- 封筒：封が開き、画面がゆっくり手紙へ切り替わる ---------- */
   .envelope-scene { display: block; }
-  .envelope-wrap {
+  .envelope-wrap { transform: rotate(-2deg) scale(1.03);
     position: absolute; inset: 0; perspective: 1300px; cursor: pointer;
   }
   .envelope-shadow {
@@ -424,7 +424,6 @@
         </svg>
         <div class="flap" aria-hidden="true"><div class="flap-paper"></div><div class="seal"></div></div>
         <div class="seal-hint" aria-hidden="true">封をタップして開く</div>
-        <div class="envelope-address" aria-hidden="true">GECHOBO ☆ LETTER</div>
       </div>
       <p class="hint" id="envelopeHint">封を押すと、ゆっくり開きます</p>
     </div>
