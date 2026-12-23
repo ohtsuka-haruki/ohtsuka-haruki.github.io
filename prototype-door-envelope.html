@@ -74,16 +74,17 @@
   }
   .controls { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
 
-  /* ---------- 扉：丸窓から地図がのぞき、開くと全体が見える ---------- */
+  /* ---------- 扉：紙のカバーが開いて消え、地図だけが残る ---------- */
   .map-wrap {
     position: absolute; inset: 4.5% 6%; overflow: hidden; border-radius: 18px;
-    background: #eadfc8; box-shadow: inset 0 0 0 1px rgba(90,70,40,.25), 0 18px 48px rgba(74,56,30,.18); transition: transform 1.65s cubic-bezier(.22,.78,.2,1);
+    background: #eadfc8; box-shadow: inset 0 0 0 1px rgba(90,70,40,.25), 0 18px 48px rgba(74,56,30,.18);
+    transition: inset 1.55s cubic-bezier(.22,.78,.2,1), box-shadow 1.55s ease;
   }
   .map-wrap svg {
     width: 100%; height: 100%; display: block;
     transform: scale(1.09); transition: transform 1.7s cubic-bezier(.2,.75,.2,1);
   }
-  .door-scene.open .map-wrap { transform: translateX(22px); }
+  .door-scene.open .map-wrap { inset: 3% 4%; box-shadow: inset 0 0 0 1px rgba(90,70,40,.18), 0 22px 54px rgba(74,56,30,.16); }
   .door-scene.open .map-wrap svg { transform: scale(1); }
   .map-label { opacity: .35; transition: opacity 1s ease .55s; }
   .door-scene.open .map-label { opacity: 1; }
@@ -97,28 +98,41 @@
   .door-perspective { position: absolute; inset: 0; perspective: 1200px; }
   .door {
     position: absolute; inset: 4.5% 6%; transform-origin: left center;
-    border: 2px solid #4a3826; border-radius: 18px;
+    border: 1px solid rgba(107,124,94,.72); border-radius: 18px;
     background:
-      linear-gradient(90deg, rgba(255,255,255,.13), transparent 18%, rgba(0,0,0,.16) 82%),
-      repeating-linear-gradient(90deg, #7a5a3d 0 86px, #65482f 86px 90px, #86664a 90px 176px, #5d412b 176px 180px),
-      linear-gradient(180deg, #86664a, #5d412b);
-    box-shadow: 24px 30px 60px rgba(50,35,18,.34), inset 0 0 0 10px rgba(255,238,205,.08);
+      radial-gradient(circle at 18% 14%, rgba(255,255,255,.82), transparent 34%),
+      radial-gradient(circle at 86% 88%, rgba(151,168,132,.28), transparent 38%),
+      repeating-linear-gradient(0deg, rgba(107,124,94,.035) 0 1px, transparent 1px 6px),
+      linear-gradient(145deg, #fbf4e3, #e9e2cb 58%, #dfe4cf);
+    box-shadow: 24px 30px 60px rgba(74,86,58,.24), inset 0 0 0 10px rgba(255,252,244,.34);
     -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent 0 103px, #000 104px);
             mask-image: radial-gradient(circle at 50% 42%, transparent 0 103px, #000 104px);
-    transition: transform 1.65s cubic-bezier(.22,.78,.2,1), filter 1.65s ease;
-    cursor: pointer;
+    opacity: 1; visibility: visible;
+    transition: transform 1.5s cubic-bezier(.22,.78,.2,1), opacity .95s ease .42s,
+                filter 1.25s ease .25s, visibility 0s linear 0s;
+    cursor: pointer; will-change: transform, opacity;
   }
   .door::before {
-    content: ""; position: absolute; inset: 22px; border: 1px solid rgba(255,238,205,.24);
-    border-radius: 12px; pointer-events: none;
+    content: ""; position: absolute; inset: 20px; border: 1px solid rgba(107,124,94,.58);
+    border-radius: 12px; box-shadow: inset 0 0 0 5px rgba(251,244,227,.72), inset 0 0 0 6px rgba(184,150,90,.42);
+    pointer-events: none;
   }
+  .door-flower {
+    position: absolute; top: 40px; font-family: var(--serif); font-size: 20px;
+    color: rgba(107,124,94,.62); pointer-events: none;
+  }
+  .door-flower.left { left: 46px; }
+  .door-flower.right { right: 46px; }
   .door-scene.open .door {
-    transform: rotateY(-73deg) translateX(-1.5%);
-    filter: brightness(.82) saturate(.92);
+    transform: rotateY(-58deg) translateX(-4%) scale(.985);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    filter: blur(2px) brightness(1.05);
+    transition: transform 1.5s cubic-bezier(.22,.78,.2,1), opacity .95s ease .42s,
+                filter 1.25s ease .25s, visibility 0s linear 1.5s;
   }
   .window-ring {
     position: absolute; left: 50%; top: 42%; width: 222px; height: 222px;
-    transform: translate(-50%,-50%); border: 9px solid #a9824d; border-radius: 50%;
+    transform: translate(-50%,-50%); border: 7px solid #8b9a78; border-radius: 50%;
     box-shadow: inset 0 0 0 2px rgba(255,240,200,.55), 0 8px 24px rgba(0,0,0,.28);
     pointer-events: none;
   }
@@ -127,14 +141,17 @@
     border-radius: 50%;
   }
   .knob {
-    position: absolute; right: 42px; top: 54%; width: 24px; height: 24px;
-    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9ad, #a9824d 58%, #65451f);
-    box-shadow: 0 5px 14px rgba(0,0,0,.35);
+    position: absolute; right: 54px; bottom: 76px; width: 54px; height: 54px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d94a42, #9f1d18 62%, #74120f);
+    color: #fff4dc; font-family: var(--serif); font-size: 25px;
+    box-shadow: 0 10px 24px rgba(90,20,15,.28), inset 0 0 0 2px rgba(255,230,200,.28);
   }
+  .knob::after { content: "☆"; }
   .door-title {
     position: absolute; left: 0; right: 0; bottom: 7%; text-align: center;
-    font-family: var(--serif); letter-spacing: .42em; color: rgba(255,242,214,.82);
-    text-shadow: 0 2px 12px rgba(0,0,0,.35); pointer-events: none;
+    font-family: var(--serif); letter-spacing: .42em; color: rgba(79,96,68,.86);
+    pointer-events: none;
   }
 
   /* ---------- 封筒：ふたが開き、手紙がせり上がる ---------- */
@@ -146,32 +163,39 @@
   .envelope-shadow {
     position: absolute; left: 7%; right: 7%; bottom: -34px; height: 44px;
     border-radius: 50%; background: rgba(74,56,30,.28); filter: blur(18px);
-    transition: transform 1.2s ease, opacity 1.2s ease;
+    transition: transform 2.2s ease, opacity 2.2s ease;
   }
   .envelope-scene.open .envelope-shadow { transform: scaleX(.92); opacity: .72; }
   .envelope-back {
     position: absolute; inset: 0; z-index: 1; border-radius: 10px;
-    background: linear-gradient(145deg, #dcc7a4, #bfa27c);
+    background: linear-gradient(145deg, #aebba0, #7f9072);
     box-shadow: inset 0 0 0 1px rgba(90,70,40,.22);
   }
   .envelope-body {
     position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 10px;
-    transition: overflow 0s linear .78s;
+    transition: overflow 0s linear 1.65s;
   }
   .envelope-scene.open .envelope-body { overflow: visible; }
   .letter {
     position: absolute; left: 5%; right: 5%; top: 3%; height: 91%; z-index: 2; opacity: 0;
     padding: clamp(24px, 5vw, 46px); border-radius: 6px; color: #3b3328;
     background:
-      repeating-linear-gradient(0deg, rgba(90,70,40,.035) 0 1px, transparent 1px 7px),
-      linear-gradient(180deg, #fffaf0, #f6ecd8);
+      repeating-linear-gradient(0deg, rgba(90,70,40,.028) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, #fffdf7, #fbf4e6);
+    outline: 1px solid rgba(139,154,120,.55); outline-offset: -14px;
     box-shadow: 0 18px 44px rgba(74,56,30,.2), inset 0 0 0 1px rgba(90,70,40,.14);
     transform: translateY(17%) scale(.965) rotate(-.4deg);
-    transition: transform 1.25s cubic-bezier(.2,.78,.2,1) .42s, opacity .3s ease .42s, z-index 0s linear .82s;
+    transition: transform 2.35s cubic-bezier(.18,.72,.18,1) 1.05s, opacity .75s ease 1.05s, z-index 0s linear 1.75s;
   }
   .envelope-scene.open .letter {
     z-index: 6; opacity: 1; transform: translateY(-40%) scale(1.015) rotate(.35deg);
   }
+  .letter::before, .letter::after {
+    position: absolute; font-family: var(--serif); font-size: 24px;
+    color: rgba(142,59,70,.58); pointer-events: none;
+  }
+  .letter::before { content: "✿"; left: 24px; top: 18px; }
+  .letter::after { content: "✿"; right: 24px; bottom: 18px; transform: rotate(180deg); }
   .letter .star { text-align: center; color: var(--gold); font-size: 24px; }
   .letter p {
     margin: 18px 0 0; font-family: var(--serif);
@@ -184,19 +208,20 @@
   .envelope-front {
     position: absolute; inset: 0; z-index: 3; border-radius: 10px;
     background:
-      linear-gradient(32deg, transparent 49.7%, rgba(90,70,40,.16) 50%, transparent 50.3%),
-      linear-gradient(-32deg, transparent 49.7%, rgba(90,70,40,.16) 50%, transparent 50.3%),
-      linear-gradient(180deg, #ead9bc, #d9c29c);
+      linear-gradient(32deg, transparent 49.7%, rgba(63,82,54,.2) 50%, transparent 50.3%),
+      linear-gradient(-32deg, transparent 49.7%, rgba(63,82,54,.2) 50%, transparent 50.3%),
+      radial-gradient(circle at 16% 18%, rgba(255,252,244,.34), transparent 34%),
+      linear-gradient(180deg, #c3cdb4, #9cad8c);
     clip-path: polygon(0 27%, 50% 59%, 100% 27%, 100% 100%, 0 100%);
     box-shadow: inset 0 0 0 1px rgba(90,70,40,.2);
   }
   .flap {
     position: absolute; left: 0; right: 0; top: 0; height: 59%; z-index: 4;
-    background: linear-gradient(180deg, #e4d0ab, #c8ab7e);
+    background: linear-gradient(180deg, #b7c3a6, #87987a);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
     transform-origin: top center; backface-visibility: hidden;
     filter: drop-shadow(0 8px 12px rgba(74,56,30,.18));
-    transition: transform .95s cubic-bezier(.25,.75,.25,1), z-index 0s linear .48s;
+    transition: transform 1.95s cubic-bezier(.2,.72,.18,1), z-index 0s linear 1s;
   }
   .envelope-scene.open .flap { z-index: 0; transform: rotateX(178deg); }
   .seal {
@@ -206,13 +231,13 @@
     background: radial-gradient(circle at 35% 30%, #d94a42, #9f1d18 62%, #74120f);
     color: #fff4dc; font-family: var(--serif); font-size: 30px;
     box-shadow: 0 10px 24px rgba(90,20,15,.32), inset 0 0 0 2px rgba(255,230,200,.28);
-    transition: opacity .35s ease, transform .45s ease;
+    transition: opacity .85s ease, transform 1.15s ease;
   }
   .envelope-scene.open .seal { opacity: 0; transform: translate(-50%,-58%) scale(.72) rotate(-10deg); }
   .envelope-address {
     position: absolute; left: 0; right: 0; bottom: 12%; z-index: 4;
     text-align: center; font-family: var(--serif); letter-spacing: .28em;
-    color: rgba(74,56,30,.66); pointer-events: none;
+    color: rgba(255,252,244,.82); pointer-events: none;
   }
 
   @media (max-width: 640px) {
@@ -225,8 +250,11 @@
       -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent 0 87px, #000 88px);
               mask-image: radial-gradient(circle at 50% 42%, transparent 0 87px, #000 88px);
     }
-    .knob { right: 28px; }
-    .door-scene.open .map-wrap { transform: translateX(36px); }
+    .knob { right: 34px; bottom: 68px; width: 46px; height: 46px; font-size: 21px; }
+    .door-flower { top: 34px; }
+    .door-flower.left { left: 34px; }
+    .door-flower.right { right: 34px; }
+    .door-scene.open .map-wrap { inset: 3.5% 3.5%; }
     .envelope-wrap { width: 92%; margin-top: 86px; }
     .letter { padding: 24px 22px; }
     .seal { width: 60px; height: 60px; font-size: 25px; }
@@ -245,7 +273,7 @@
 <main class="shell">
   <p class="eyebrow">HARUKI WORLD / ANIMATION PROTOTYPE</p>
   <h1>扉と封筒</h1>
-  <p class="lead">本の扉の丸窓から地図がのぞき、開くと世界全体が見える。封筒は、手紙が主題のページで開くための試作です。</p>
+  <p class="lead">紙の扉の丸窓から地図がのぞき、開くと扉はスッと消えて地図だけが残ります。封筒は、手紙が主題のページで開くための試作です。</p>
 
   <div class="tabs" role="tablist" aria-label="試作の切り替え">
     <button type="button" class="active" data-scene="door" role="tab" aria-selected="true">扉と地図</button>
@@ -302,7 +330,7 @@
       <div class="door-light" aria-hidden="true"></div>
       <div class="door-perspective">
         <div class="door" id="door" role="button" tabindex="0" aria-label="扉を開く" aria-pressed="false">
-          <div class="window-ring" aria-hidden="true"></div>
+          <span class="door-flower left" aria-hidden="true">✿</span><span class="door-flower right" aria-hidden="true">✿</span><div class="window-ring" aria-hidden="true"></div>
           <div class="knob" aria-hidden="true"></div>
           <div class="door-title">HARUKI WORLD</div>
         </div>
@@ -325,7 +353,7 @@
         </div>
         <div class="flap" aria-hidden="true"></div>
         <div class="seal" aria-hidden="true">☆</div>
-        <div class="envelope-address" aria-hidden="true">YOUR LETTER</div>
+        <div class="envelope-address" aria-hidden="true">GECHOBO ☆ LETTER</div>
       </div>
       <p class="hint" id="envelopeHint">封筒を押すと、手紙が出てきます</p>
     </div>
@@ -364,7 +392,7 @@
     envelope.setAttribute('aria-pressed', isOpen('envelope') ? 'true' : 'false');
     envelope.setAttribute('aria-label', isOpen('envelope') ? '封筒を閉じる' : '封筒を開く');
     doorHint.textContent = isOpen('door')
-      ? '地図の中の場所が、そのまま目次になります'
+      ? '紙の扉は消えて、地図だけが残ります'
       : '丸窓の向こうを、のぞいてみてください';
     envelopeHint.textContent = isOpen('envelope')
       ? '手紙を開くところから、曲が始まります'
