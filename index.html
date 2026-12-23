@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{var hpLang=localStorage.getItem('hp-lang');if(hpLang==='en'||hpLang==='ja'){document.documentElement.dataset.lang=hpLang;document.documentElement.lang=hpLang;}}catch(e){}</script>
 <title>大塚陽暉 / Haruki Ohtsuka：作家,画家</title>
 <meta name="description" content="大塚陽暉（Haruki Ohtsuka）のポートフォリオサイト。絵本、漫画、キャンバス原画、音楽・映像作品から思考の記録まで幅広く保管・展示しています。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,8 +50,25 @@
 .an-ig{display:inline-block;margin-top:12px;background:#2a251d;color:#f6f1e7;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14.5px}
 .btn-rect{border-radius:8px}
 /* ♪BGMボタン：聴くページ（works/sanpomichi.html）と同一実装。topは固定バナー44px＋固定ヘッダー70pxの下に置くためずらしている */
-.bgm-btn{position:fixed;top:126px;right:16px;z-index:10;width:52px;height:52px;border-radius:50%;border:1px solid #1e1e1e;background:#fff;color:#1e1e1e;font-size:20px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.bgm-btn{position:fixed;top:126px;right:16px;z-index:10;width:52px;height:52px;border-radius:50%;border:1px solid #1e1e1e;background:#fff;color:#1e1e1e;font-size:23px;line-height:1;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;isolation:isolate;transition:background .3s ease,color .3s ease,transform .3s ease}
+.bgm-btn:hover{transform:translateY(-1px)}
+.bgm-btn::before,.bgm-btn::after{content:"";position:absolute;inset:-1px;border:1px solid rgba(184,150,90,.68);border-radius:50%;opacity:0;pointer-events:none;z-index:-1;animation:bgmRipple 3.8s ease-out infinite}
+.bgm-btn::after{animation-delay:1.9s}
 .bgm-btn.on{background:#1e1e1e;color:#fff}
+.bgm-btn.on::before,.bgm-btn.on::after{border-color:rgba(184,150,90,.62);animation-duration:4.8s}
+.bgm-btn.on::after{animation-delay:2.4s}
+.bgm-note{display:block;animation:bgmNote 3.8s ease-in-out infinite}
+.bgm-btn.on .bgm-note{animation-duration:2.6s}
+@keyframes bgmRipple{0%{transform:scale(1);opacity:.55}55%{opacity:.22}100%{transform:scale(1.72);opacity:0}}
+@keyframes bgmNote{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.bgm-btn::before,.bgm-btn::after,.bgm-note{animation:none}}
+/* 目次：ヘッダーのJA/ENに合わせて、選んだ言語の表記だけを表示 */
+html[data-lang="ja"] .nav-panel a b{display:none}
+html[data-lang="ja"] .nav-panel a small{display:block;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.14em}
+html[data-lang="en"] .nav-panel a small{display:none}
+.anchor-row .nav-ja{display:none;letter-spacing:.12em}
+html[data-lang="ja"] .anchor-row .nav-en{display:none}
+html[data-lang="ja"] .anchor-row .nav-ja{display:inline}
 .an-close{position:absolute;top:8px;right:12px;background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#2a251d;padding:6px}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -58,7 +76,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-<button class="bgm-btn" id="bgmBtn" aria-label="インストBGM切り替え">♪</button>
+<button class="bgm-btn" id="bgmBtn" aria-label="『さんぽみち』のインストを流す" aria-pressed="false"><span class="bgm-note" aria-hidden="true">♪</span></button>
 <audio id="bgm" src="works/sanpomichi_instrumental_web.mp3" loop preload="auto"></audio>
 <button type="button" class="an-banner" id="anOpen">📢 <b>『さんぽみち』公開しました</b><span class="an-more">詳しく見る</span></button>
 <div class="an-overlay" id="anOverlay" role="dialog" aria-modal="true" aria-labelledby="anTitle">
@@ -92,7 +110,7 @@
 <a href="#process"><b>PROCESS</b><small>世界構築</small></a>
 <a href="#shop"><b>GALLERY &amp; SHOP</b><small>作品＆購入</small></a>
 <a href="#archive"><b>ARCHIVE</b><small>作品アーカイブ</small></a>
-<a href="#contact"><b>Contact</b><small>お問い合わせ</small></a>
+<a href="#contact"><b>CONTACT</b><small>お問い合わせ</small></a>
 </nav>
 
 <!-- ============ HERO ============ -->
@@ -121,9 +139,9 @@
 <iframe src="https://www.youtube.com/embed/Hmqv7VamDy4" title="Your Letter Brought Me Back Music Video" loading="lazy" allowfullscreen></iframe>
 </div>
 <p class="band-btn reveal"><a class="btn-pill-light" href="https://www.youtube.com/channel/UCcO74b6SGjvrEYNlRKUbayQ/videos" target="_blank" rel="noopener">すべての動画をみる</a></p>
-<nav class="anchor-row reveal">
-<a href="#about">ABOUT</a><a href="gechobo/">GECHOBO</a><a href="#story">STORY</a><a href="#process">PROCESS</a>
-<a href="#shop">SHOP</a><a href="#archive">ARCHIVE</a><a href="#contact">CONTACT</a>
+<nav class="anchor-row reveal" aria-label="目次">
+<a href="#about"><span class="nav-en">ABOUT</span><span class="nav-ja">紹介</span></a><a href="gechobo/"><span class="nav-en">GECHOBO</span><span class="nav-ja">ゲチョボ</span></a><a href="#story"><span class="nav-en">STORY</span><span class="nav-ja">物語</span></a><a href="#process"><span class="nav-en">PROCESS</span><span class="nav-ja">世界構築</span></a>
+<a href="#shop"><span class="nav-en">SHOP</span><span class="nav-ja">作品＆購入</span></a><a href="#archive"><span class="nav-en">ARCHIVE</span><span class="nav-ja">作品一覧</span></a><a href="#contact"><span class="nav-en">CONTACT</span><span class="nav-ja">お問い合わせ</span></a>
 </nav>
 </div>
 </section>
@@ -413,8 +431,13 @@
   function setBgm(on) {
     bgmOn = on;
     bgmBtn.classList.toggle('on', on);
+    bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bgmBtn.setAttribute('aria-label', on ? '『さんぽみち』のインストを止める' : '『さんぽみち』のインストを流す');
     if (on) {
-      bgm.play();
+      var playPromise = bgm.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(function () { setBgm(false); });
+      }
     } else {
       bgm.pause();
     }
