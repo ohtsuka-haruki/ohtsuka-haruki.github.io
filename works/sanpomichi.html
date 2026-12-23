@@ -25,8 +25,19 @@
   .invite { margin-top: 30px; font-size: 13px; color: #6e6e6e; letter-spacing: .08em; text-align: center; }
   .invite + .frame { margin-top: 16px; }
   .framing { margin-top: 40px; font-size: 14px; font-weight: 400; color: #767676; letter-spacing: .06em; line-height: 2; text-align: center; }
-  .bgm-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 10; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #1e1e1e; background: #fff; color: #1e1e1e; font-size: 20px; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
-  .bgm-btn.on { background: #1e1e1e; color: #fff; }
+  .bgm-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 10; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #1e1e1e; background: #fff; color: #1e1e1e; font-size: 20px; line-height: 1; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; isolation: isolate; transition: background .3s ease, color .3s ease; animation: bgmPulse 3.8s ease-in-out infinite; }
+  .bgm-btn:hover { filter: brightness(.97); }
+  .bgm-btn::before, .bgm-btn::after { content: ""; position: absolute; inset: -1px; border: 1px solid rgba(184,150,90,.68); border-radius: 50%; opacity: 0; pointer-events: none; z-index: -1; animation: bgmRipple 3.8s ease-out infinite; }
+  .bgm-btn::after { animation-delay: 1.9s; }
+  .bgm-btn.on { background: #1e1e1e; color: #fff; animation-duration: 4.8s; }
+  .bgm-btn.on::before, .bgm-btn.on::after { border-color: rgba(184,150,90,.62); animation-duration: 4.8s; }
+  .bgm-btn.on::after { animation-delay: 2.4s; }
+  .bgm-note { display: block; animation: bgmNote 3.8s ease-in-out infinite; }
+  .bgm-btn.on .bgm-note { animation-duration: 2.6s; }
+  @keyframes bgmRipple { 0% { transform: scale(1); opacity: .55; } 55% { opacity: .22; } 100% { transform: scale(1.72); opacity: 0; } }
+  @keyframes bgmPulse { 0%, 100% { transform: translateY(-50%) scale(1); } 50% { transform: translateY(-50%) scale(1.05); } }
+  @keyframes bgmNote { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-1.5px) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { .bgm-btn, .bgm-btn::before, .bgm-btn::after, .bgm-note { animation: none; } }
   .route { margin-top: 48px; width: 100%; max-width: 640px; font-size: 14px; font-weight: 600; color: #5a5a5a; letter-spacing: .06em; background: #fff; border: 1px solid #d9d9d9; padding: 22px 24px; }
   .route-title { font-size: 14px; font-weight: 600; color: #333; letter-spacing: .12em; margin-bottom: 12px; }
   .route-row { display: flex; line-height: 2; }
@@ -78,7 +89,7 @@
   <audio id="bgm" src="sanpomichi_instrumental_web.mp3" loop preload="auto"></audio>
   <div class="title-card">
     <h1>さんぽみち</h1>
-    <button class="bgm-btn" id="bgmBtn" aria-label="インストBGM切り替え">♪</button>
+    <button class="bgm-btn" id="bgmBtn" aria-label="『さんぽみち』のインストを流す" aria-pressed="false"><span class="bgm-note" aria-hidden="true">♪</span></button>
   </div>
   <div class="credit">作詞・作曲　大塚陽暉</div>
 
@@ -173,8 +184,11 @@
   function setBgm(on) {
     bgmOn = on;
     bgmBtn.classList.toggle('on', on);
+    bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bgmBtn.setAttribute('aria-label', on ? '『さんぽみち』のインストを止める' : '『さんぽみち』のインストを流す');
     if (on) {
-      bgm.play();
+      var playPromise = bgm.play();
+      if (playPromise && playPromise.catch) playPromise.catch(function () { setBgm(false); });
     } else {
       bgm.pause();
     }
