@@ -25,9 +25,9 @@
   .invite { margin-top: 30px; font-size: 13px; color: #6e6e6e; letter-spacing: .08em; text-align: center; }
   .invite + .frame { margin-top: 16px; }
   .framing { margin-top: 40px; font-size: 14px; font-weight: 400; color: #767676; letter-spacing: .06em; line-height: 2; text-align: center; }
-  .bgm-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 10; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #b8965a; background: linear-gradient(160deg, #fffdf6, #f7efdc); color: #8a6d35; box-shadow: inset 0 0 0 3px #fffdf6, inset 0 0 0 4px rgba(184,150,90,.45), 0 6px 18px rgba(90,70,30,.18); font-size: 20px; line-height: 1; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; isolation: isolate; transition: background .3s ease, color .3s ease; animation: bgmPulse 3.8s ease-in-out infinite; }
+  .bgm-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 10; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #b8965a; background: linear-gradient(160deg, #fffdf6, #f7efdc); color: #8a6d35; box-shadow: 0 6px 18px rgba(90,70,30,.18); font-size: 20px; line-height: 1; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; isolation: isolate; transition: background .3s ease, color .3s ease; animation: bgmPulse 3.8s ease-in-out infinite; }
   .bgm-btn:hover { filter: brightness(.97); }
-  .bgm-btn.on { background: linear-gradient(160deg, #f0d48a, #d4af37); border-color: #8a6d35; color: #fff8e7; box-shadow: inset 0 0 0 3px rgba(255,248,231,.35), 0 6px 18px rgba(90,70,30,.28); animation-duration: 4.8s; }
+  .bgm-btn.on { background: linear-gradient(160deg, #f0d48a, #d4af37); border-color: #8a6d35; color: #fff8e7; box-shadow:  0 6px 18px rgba(90,70,30,.28); animation-duration: 4.8s; }
   .bgm-note { display: block; animation: bgmNote 3.8s ease-in-out infinite; }
   .bgm-btn.on .bgm-note { animation-duration: 2.6s; }
   @keyframes bgmRipple { 0% { transform: scale(1); opacity: .55; } 55% { opacity: .22; } 100% { transform: scale(1.72); opacity: 0; } }
