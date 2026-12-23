@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>扉と封筒のアニメーション試作 / Haruki Ohtsuka</title>
+<style>
+  :root {
+    --ink: #2a251d;
+    --paper: #f3ead9;
+    --paper-2: #e7dcc4;
+    --gold: #b8965a;
+    --red: #b8231c;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.72), transparent 34rem),
+      radial-gradient(circle at 86% 88%, rgba(184,150,90,.18), transparent 30rem),
+      repeating-linear-gradient(0deg, rgba(90,70,40,.025) 0 1px, transparent 1px 5px),
+      linear-gradient(145deg, #f7f0df, var(--paper-2));
+    padding: 28px 16px 42px;
+  }
+  .shell { width: min(980px, 100%); margin: 0 auto; }
+  .eyebrow {
+    margin: 0 0 8px; text-align: center; font-size: 11px;
+    letter-spacing: .34em; color: #8a7657;
+  }
+  h1 {
+    margin: 0; text-align: center; font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 46px); font-weight: 500; letter-spacing: .14em;
+  }
+  .lead {
+    margin: 12px auto 22px; max-width: 620px; text-align: center;
+    font-family: var(--serif); font-size: 14px; line-height: 1.9; color: #665a48;
+  }
+  .tabs {
+    display: flex; justify-content: center; gap: 8px; margin: 0 auto 16px;
+  }
+  .tabs button, .controls button {
+    appearance: none; border: 1px solid rgba(42,37,29,.55); background: rgba(255,252,244,.72);
+    color: var(--ink); border-radius: 999px; padding: 10px 22px; cursor: pointer;
+    font: inherit; font-size: 13px; letter-spacing: .14em;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+  }
+  .tabs button:hover, .controls button:hover { transform: translateY(-1px); }
+  .tabs button.active { background: var(--ink); color: #fff8ea; }
+  .stage {
+    position: relative; height: min(72svh, 680px); min-height: 520px;
+    overflow: hidden; border: 1px solid rgba(90,70,40,.28); border-radius: 28px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255,255,255,.58), transparent 38%),
+      linear-gradient(180deg, rgba(255,252,244,.72), rgba(231,220,196,.88));
+    box-shadow: 0 24px 70px rgba(74,56,30,.18), inset 0 0 0 1px rgba(255,255,255,.45);
+  }
+  .scene {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    transform: translateY(8px); transition: opacity .45s ease, transform .45s ease, visibility .45s;
+  }
+  .scene.active { opacity: 1; visibility: visible; transform: none; }
+  .hint {
+    position: absolute; left: 50%; bottom: 10px; z-index: 30;
+    width: max-content; max-width: calc(100% - 24px); margin: 0;
+    transform: translateX(-50%); padding: 4px 14px; border-radius: 999px;
+    background: rgba(247,240,223,.78); text-align: center; font-family: var(--serif);
+    font-size: 13px; letter-spacing: .18em; color: rgba(42,37,29,.72);
+    pointer-events: none;
+  }
+  .controls { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+
+  /* ---------- 扉：丸窓から地図がのぞき、開くと全体が見える ---------- */
+  .map-wrap {
+    position: absolute; inset: 4.5% 6%; overflow: hidden; border-radius: 18px;
+    background: #eadfc8; box-shadow: inset 0 0 0 1px rgba(90,70,40,.25), 0 18px 48px rgba(74,56,30,.18); transition: transform 1.65s cubic-bezier(.22,.78,.2,1);
+  }
+  .map-wrap svg {
+    width: 100%; height: 100%; display: block;
+    transform: scale(1.09); transition: transform 1.7s cubic-bezier(.2,.75,.2,1);
+  }
+  .door-scene.open .map-wrap { transform: translateX(22px); }
+  .door-scene.open .map-wrap svg { transform: scale(1); }
+  .map-label { opacity: .35; transition: opacity 1s ease .55s; }
+  .door-scene.open .map-label { opacity: 1; }
+  .door-light {
+    position: absolute; left: 50%; top: 42%; width: 220px; height: 220px;
+    border-radius: 50%; transform: translate(-50%,-50%) scale(.65);
+    background: radial-gradient(circle, rgba(255,246,205,.88), rgba(255,246,205,0) 68%);
+    opacity: .5; pointer-events: none; transition: transform 1.7s ease, opacity 1.7s ease;
+  }
+  .door-scene.open .door-light { transform: translate(-50%,-50%) scale(3.4); opacity: .28; }
+  .door-perspective { position: absolute; inset: 0; perspective: 1200px; }
+  .door {
+    position: absolute; inset: 4.5% 6%; transform-origin: left center;
+    border: 2px solid #4a3826; border-radius: 18px;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.13), transparent 18%, rgba(0,0,0,.16) 82%),
+      repeating-linear-gradient(90deg, #7a5a3d 0 86px, #65482f 86px 90px, #86664a 90px 176px, #5d412b 176px 180px),
+      linear-gradient(180deg, #86664a, #5d412b);
+    box-shadow: 24px 30px 60px rgba(50,35,18,.34), inset 0 0 0 10px rgba(255,238,205,.08);
+    -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent 0 103px, #000 104px);
+            mask-image: radial-gradient(circle at 50% 42%, transparent 0 103px, #000 104px);
+    transition: transform 1.65s cubic-bezier(.22,.78,.2,1), filter 1.65s ease;
+    cursor: pointer;
+  }
+  .door::before {
+    content: ""; position: absolute; inset: 22px; border: 1px solid rgba(255,238,205,.24);
+    border-radius: 12px; pointer-events: none;
+  }
+  .door-scene.open .door {
+    transform: rotateY(-73deg) translateX(-1.5%);
+    filter: brightness(.82) saturate(.92);
+  }
+  .window-ring {
+    position: absolute; left: 50%; top: 42%; width: 222px; height: 222px;
+    transform: translate(-50%,-50%); border: 9px solid #a9824d; border-radius: 50%;
+    box-shadow: inset 0 0 0 2px rgba(255,240,200,.55), 0 8px 24px rgba(0,0,0,.28);
+    pointer-events: none;
+  }
+  .window-ring::after {
+    content: ""; position: absolute; inset: 7px; border: 1px solid rgba(255,244,210,.5);
+    border-radius: 50%;
+  }
+  .knob {
+    position: absolute; right: 42px; top: 54%; width: 24px; height: 24px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9ad, #a9824d 58%, #65451f);
+    box-shadow: 0 5px 14px rgba(0,0,0,.35);
+  }
+  .door-title {
+    position: absolute; left: 0; right: 0; bottom: 7%; text-align: center;
+    font-family: var(--serif); letter-spacing: .42em; color: rgba(255,242,214,.82);
+    text-shadow: 0 2px 12px rgba(0,0,0,.35); pointer-events: none;
+  }
+
+  /* ---------- 封筒：ふたが開き、手紙がせり上がる ---------- */
+  .envelope-scene { display: grid; place-items: center; }
+  .envelope-wrap {
+    position: relative; width: min(680px, 88%); aspect-ratio: 1.55;
+    margin-top: 54px; perspective: 1100px; cursor: pointer;
+  }
+  .envelope-shadow {
+    position: absolute; left: 7%; right: 7%; bottom: -34px; height: 44px;
+    border-radius: 50%; background: rgba(74,56,30,.28); filter: blur(18px);
+    transition: transform 1.2s ease, opacity 1.2s ease;
+  }
+  .envelope-scene.open .envelope-shadow { transform: scaleX(.92); opacity: .72; }
+  .envelope-back {
+    position: absolute; inset: 0; z-index: 1; border-radius: 10px;
+    background: linear-gradient(145deg, #dcc7a4, #bfa27c);
+    box-shadow: inset 0 0 0 1px rgba(90,70,40,.22);
+  }
+  .envelope-body {
+    position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 10px;
+    transition: overflow 0s linear .78s;
+  }
+  .envelope-scene.open .envelope-body { overflow: visible; }
+  .letter {
+    position: absolute; left: 5%; right: 5%; top: 3%; height: 91%; z-index: 2; opacity: 0;
+    padding: clamp(24px, 5vw, 46px); border-radius: 6px; color: #3b3328;
+    background:
+      repeating-linear-gradient(0deg, rgba(90,70,40,.035) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, #fffaf0, #f6ecd8);
+    box-shadow: 0 18px 44px rgba(74,56,30,.2), inset 0 0 0 1px rgba(90,70,40,.14);
+    transform: translateY(17%) scale(.965) rotate(-.4deg);
+    transition: transform 1.25s cubic-bezier(.2,.78,.2,1) .42s, opacity .3s ease .42s, z-index 0s linear .82s;
+  }
+  .envelope-scene.open .letter {
+    z-index: 6; opacity: 1; transform: translateY(-40%) scale(1.015) rotate(.35deg);
+  }
+  .letter .star { text-align: center; color: var(--gold); font-size: 24px; }
+  .letter p {
+    margin: 18px 0 0; font-family: var(--serif);
+    font-size: clamp(17px, 3.4vw, 25px); line-height: 2; letter-spacing: .08em;
+  }
+  .letter .from {
+    margin-top: 28px; text-align: right;
+    font-size: clamp(14px, 2.6vw, 19px); color: #665a48;
+  }
+  .envelope-front {
+    position: absolute; inset: 0; z-index: 3; border-radius: 10px;
+    background:
+      linear-gradient(32deg, transparent 49.7%, rgba(90,70,40,.16) 50%, transparent 50.3%),
+      linear-gradient(-32deg, transparent 49.7%, rgba(90,70,40,.16) 50%, transparent 50.3%),
+      linear-gradient(180deg, #ead9bc, #d9c29c);
+    clip-path: polygon(0 27%, 50% 59%, 100% 27%, 100% 100%, 0 100%);
+    box-shadow: inset 0 0 0 1px rgba(90,70,40,.2);
+  }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 59%; z-index: 4;
+    background: linear-gradient(180deg, #e4d0ab, #c8ab7e);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center; backface-visibility: hidden;
+    filter: drop-shadow(0 8px 12px rgba(74,56,30,.18));
+    transition: transform .95s cubic-bezier(.25,.75,.25,1), z-index 0s linear .48s;
+  }
+  .envelope-scene.open .flap { z-index: 0; transform: rotateX(178deg); }
+  .seal {
+    position: absolute; left: 50%; top: 50%; z-index: 5;
+    width: 72px; height: 72px; transform: translate(-50%,-50%);
+    display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d94a42, #9f1d18 62%, #74120f);
+    color: #fff4dc; font-family: var(--serif); font-size: 30px;
+    box-shadow: 0 10px 24px rgba(90,20,15,.32), inset 0 0 0 2px rgba(255,230,200,.28);
+    transition: opacity .35s ease, transform .45s ease;
+  }
+  .envelope-scene.open .seal { opacity: 0; transform: translate(-50%,-58%) scale(.72) rotate(-10deg); }
+  .envelope-address {
+    position: absolute; left: 0; right: 0; bottom: 12%; z-index: 4;
+    text-align: center; font-family: var(--serif); letter-spacing: .28em;
+    color: rgba(74,56,30,.66); pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 20px 10px 32px; }
+    .stage { min-height: 540px; border-radius: 20px; }
+    .door { inset: 4% 4.5%; }
+    .map-wrap { inset: 4% 4.5%; }
+    .window-ring { width: 188px; height: 188px; }
+    .door {
+      -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent 0 87px, #000 88px);
+              mask-image: radial-gradient(circle at 50% 42%, transparent 0 87px, #000 88px);
+    }
+    .knob { right: 28px; }
+    .door-scene.open .map-wrap { transform: translateX(36px); }
+    .envelope-wrap { width: 92%; margin-top: 86px; }
+    .letter { padding: 24px 22px; }
+    .seal { width: 60px; height: 60px; font-size: 25px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <p class="eyebrow">HARUKI WORLD / ANIMATION PROTOTYPE</p>
+  <h1>扉と封筒</h1>
+  <p class="lead">本の扉の丸窓から地図がのぞき、開くと世界全体が見える。封筒は、手紙が主題のページで開くための試作です。</p>
+
+  <div class="tabs" role="tablist" aria-label="試作の切り替え">
+    <button type="button" class="active" data-scene="door" role="tab" aria-selected="true">扉と地図</button>
+    <button type="button" data-scene="envelope" role="tab" aria-selected="false">手紙の封筒</button>
+  </div>
+
+  <section class="stage" aria-label="アニメーション試作">
+    <div class="scene door-scene active" id="scene-door">
+      <div class="map-wrap" aria-hidden="true">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ハルキワールドの手描き風地図">
+          <rect width="1000" height="700" fill="#eadfc8"/>
+          <path d="M-40 520 C120 420 210 500 340 430 C480 355 590 455 735 390 C850 340 940 390 1040 330 L1040 740 L-40 740 Z" fill="#cbd2a4" opacity=".72"/>
+          <path d="M-30 210 C130 120 250 210 390 145 C540 75 650 170 800 105 C900 62 970 95 1030 70 L1030 -30 L-30 -30 Z" fill="#d9dfba" opacity=".8"/>
+          <path d="M690 -30 C640 110 760 190 690 310 C625 420 735 520 665 730" fill="none" stroke="#8fb7c9" stroke-width="34" stroke-linecap="round" opacity=".72"/>
+          <path d="M690 -30 C640 110 760 190 690 310 C625 420 735 520 665 730" fill="none" stroke="#d9edf2" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 18" opacity=".8"/>
+          <path d="M95 610 C220 520 250 430 390 405 C520 382 555 300 690 285 C805 272 850 190 925 120" fill="none" stroke="#8a6a45" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 17"/>
+          <g fill="#71875a" opacity=".86">
+            <circle cx="150" cy="250" r="34"/><circle cx="205" cy="225" r="27"/><circle cx="255" cy="262" r="31"/>
+            <circle cx="455" cy="190" r="30"/><circle cx="510" cy="165" r="24"/><circle cx="555" cy="205" r="28"/>
+            <circle cx="815" cy="500" r="34"/><circle cx="875" cy="470" r="27"/><circle cx="915" cy="520" r="30"/>
+          </g>
+          <g stroke="#5d412b" stroke-width="7" stroke-linecap="round">
+            <path d="M150 282 V330"/><path d="M205 252 V300"/><path d="M255 292 V338"/>
+            <path d="M455 220 V268"/><path d="M510 190 V235"/><path d="M555 232 V280"/>
+            <path d="M815 532 V580"/><path d="M875 497 V545"/><path d="M915 548 V595"/>
+          </g>
+          <g>
+            <path d="M105 470 L175 390 L245 470 Z" fill="#9db07c"/>
+            <path d="M145 470 L205 405 L270 470 Z" fill="#829b68"/>
+            <circle cx="175" cy="382" r="17" fill="#f4c95d"/>
+            <text x="212" y="512" text-anchor="middle" font-family="serif" font-size="30" fill="#4d3d2b">ゲチョボの丘</text>
+          </g>
+          <g>
+            <rect x="420" y="470" width="112" height="92" rx="8" fill="#d8c3a5" stroke="#8a6a45" stroke-width="5"/>
+            <path d="M405 475 L476 410 L548 475 Z" fill="#a65343"/>
+            <rect x="458" y="505" width="36" height="57" rx="16" fill="#5d412b"/>
+            <rect x="432" y="486" width="24" height="24" fill="#ffe9ad"/>
+            <rect x="500" y="486" width="24" height="24" fill="#ffe9ad"/>
+            <text x="476" y="608" text-anchor="middle" font-family="serif" font-size="30" fill="#4d3d2b">絵の城</text>
+          </g>
+          <g class="map-label" font-family="serif" fill="#4d3d2b">
+            <text x="500" y="128" text-anchor="middle" font-size="34">漫画の森</text>
+            <text x="745" y="635" text-anchor="middle" font-size="32">音楽の川</text>
+            <text x="820" y="155" text-anchor="middle" font-size="30">言葉の原っぱ</text>
+            <text x="315" y="635" text-anchor="middle" font-size="28">物語の道</text>
+          </g>
+          <g fill="#b8965a">
+            <path d="M330 250 l8 18 19 2 -14 13 4 19 -17 -10 -17 10 4 -19 -14 -13 19 -2 Z"/>
+            <path d="M610 500 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 Z"/>
+            <path d="M890 300 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="door-light" aria-hidden="true"></div>
+      <div class="door-perspective">
+        <div class="door" id="door" role="button" tabindex="0" aria-label="扉を開く" aria-pressed="false">
+          <div class="window-ring" aria-hidden="true"></div>
+          <div class="knob" aria-hidden="true"></div>
+          <div class="door-title">HARUKI WORLD</div>
+        </div>
+      </div>
+      <p class="hint" id="doorHint">丸窓の向こうを、のぞいてみてください</p>
+    </div>
+
+    <div class="scene envelope-scene" id="scene-envelope">
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="封筒を開く" aria-pressed="false">
+        <div class="envelope-shadow" aria-hidden="true"></div>
+        <div class="envelope-back" aria-hidden="true"></div>
+        <div class="envelope-body">
+        <article class="letter">
+          <div class="star" aria-hidden="true">☆</div>
+          <p>まずは、お疲れ様。</p>
+          <p>手紙を開くところから、<br>曲が始まります。</p>
+          <p class="from">ゲチョボ様より</p>
+        </article>
+        <div class="envelope-front" aria-hidden="true"></div>
+        </div>
+        <div class="flap" aria-hidden="true"></div>
+        <div class="seal" aria-hidden="true">☆</div>
+        <div class="envelope-address" aria-hidden="true">YOUR LETTER</div>
+      </div>
+      <p class="hint" id="envelopeHint">封筒を押すと、手紙が出てきます</p>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button type="button" id="toggleBtn">開く</button>
+    <button type="button" id="replayBtn">もう一度</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-scene]'));
+  var scenes = {
+    door: document.getElementById('scene-door'),
+    envelope: document.getElementById('scene-envelope')
+  };
+  var current = 'door';
+  var toggleBtn = document.getElementById('toggleBtn');
+  var replayBtn = document.getElementById('replayBtn');
+  var door = document.getElementById('door');
+  var envelope = document.getElementById('envelope');
+  var doorHint = document.getElementById('doorHint');
+  var envelopeHint = document.getElementById('envelopeHint');
+
+  function isOpen(name) {
+    return scenes[name].classList.contains('open');
+  }
+
+  function sync() {
+    var open = isOpen(current);
+    toggleBtn.textContent = open ? '閉じる' : '開く';
+    door.setAttribute('aria-pressed', isOpen('door') ? 'true' : 'false');
+    door.setAttribute('aria-label', isOpen('door') ? '扉を閉じる' : '扉を開く');
+    envelope.setAttribute('aria-pressed', isOpen('envelope') ? 'true' : 'false');
+    envelope.setAttribute('aria-label', isOpen('envelope') ? '封筒を閉じる' : '封筒を開く');
+    doorHint.textContent = isOpen('door')
+      ? '地図の中の場所が、そのまま目次になります'
+      : '丸窓の向こうを、のぞいてみてください';
+    envelopeHint.textContent = isOpen('envelope')
+      ? '手紙を開くところから、曲が始まります'
+      : '封筒を押すと、手紙が出てきます';
+  }
+
+  function setOpen(name, open) {
+    scenes[name].classList.toggle('open', open);
+    sync();
+  }
+
+  function toggle(name) {
+    setOpen(name, !isOpen(name));
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      current = tab.dataset.scene;
+      tabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      Object.keys(scenes).forEach(function (name) {
+        scenes[name].classList.toggle('active', name === current);
+      });
+      sync();
+    });
+  });
+
+  door.addEventListener('click', function () { toggle('door'); });
+  envelope.addEventListener('click', function () { toggle('envelope'); });
+  [door, envelope].forEach(function (el) {
+    el.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        el.click();
+      }
+    });
+  });
+
+  toggleBtn.addEventListener('click', function () { toggle(current); });
+  replayBtn.addEventListener('click', function () {
+    setOpen(current, false);
+    window.setTimeout(function () { setOpen(current, true); }, 520);
+  });
+
+  sync();
+})();
+</script>
+</body>
+</html>
