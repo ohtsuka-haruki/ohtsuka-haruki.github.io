@@ -33,7 +33,7 @@
   @keyframes bgmRipple { 0% { transform: scale(1); opacity: .55; } 55% { opacity: .22; } 100% { transform: scale(1.72); opacity: 0; } }
   @keyframes bgmGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(212,175,55,.95)) brightness(1.18)}}
 .bgm-btn{transition:filter 1.4s ease}
-.bgm-btn::after{content:"";position:absolute;inset:0;border:1.5px solid #d4af37;border-radius:50%;opacity:0;pointer-events:none;transition:opacity 1.4s ease,filter 1.4s ease}
+.bgm-btn::after{content:"";position:absolute;z-index:3;inset:0;border:1.5px solid #d4af37;border-radius:50%;opacity:0;pointer-events:none;transition:opacity 1.4s ease,filter 1.4s ease}
 body.scrolling .bgm-btn{border-color:#d4af37}body.scrolling .bgm-btn::after{opacity:1;filter:drop-shadow(0 0 6px rgba(212,175,55,.95)) brightness(1.5)}
 @keyframes bgmPulse { 0%, 100% { transform: translateY(-50%) scale(1); } 50% { transform: translateY(-50%) scale(1.05); } }
   @keyframes bgmNote { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-1.5px) rotate(2deg); } }
