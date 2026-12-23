@@ -60,6 +60,8 @@
 .bgm-note{display:block;animation:bgmNote 3.8s ease-in-out infinite}
 .bgm-btn.on .bgm-note{animation-duration:2.6s}
 @keyframes bgmRipple{0%{transform:scale(1);opacity:.55}55%{opacity:.22}100%{transform:scale(1.72);opacity:0}}
+@keyframes bgmGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(212,175,55,.95)) brightness(1.18)}}
+.bgm-btn{animation:bgmPulse 3.8s ease-in-out infinite,bgmGlow 3.8s ease-in-out infinite}
 @keyframes bgmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes bgmNote{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.bgm-btn,.bgm-btn::before,.bgm-btn::after,.bgm-note{animation:none}}
